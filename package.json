@@ -1,0 +1,19 @@
+{
+    "name": "ghbudgetadmin",
+    "version": "1.0.0",
+    "description": "GitHub Enterprise Budget Admin — Web UI and CLI",
+    "main": "cli.js",
+    "bin": {
+        "ghbudgetadmin": "./cli.js"
+    },
+    "scripts": {
+        "start": "npx --yes serve . -p 3000 -s",
+        "start:python": "python3 -m http.server 3000",
+        "start:node": "node -e \"const h=require('http'),fs=require('fs'),p=require('path');h.createServer((req,res)=>{let f=p.join('.',req.url==='/'?'/index.html':req.url);try{res.writeHead(200,{'Content-Type':{'html':'text/html','css':'text/css','js':'application/javascript','json':'application/json'}[f.split('.').pop()]||'text/plain'});fs.createReadStream(f).pipe(res);}catch{res.writeHead(404).end('Not found');}}).listen(3000,()=>console.log('Open http://localhost:3000'));\""
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "keywords": ["github", "enterprise", "budget", "billing", "cli"],
+    "license": "MIT"
+}

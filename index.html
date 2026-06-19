@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Budget Admin</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <svg class="header-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <h1>GitHub Budget Admin</h1>
+        </div>
+        <div id="auth-status" class="auth-status">Not logged in</div>
+    </header>
+
+    <main>
+        <!-- Login Section -->
+        <section id="login-section" class="card">
+            <h2>Authentication</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="enterprise-slug">Enterprise Slug</label>
+                    <input type="text" id="enterprise-slug" placeholder="your-enterprise" autocomplete="off" />
+                </div>
+                <div class="form-group">
+                    <label for="pat-token">Personal Access Token</label>
+                    <div class="input-row">
+                        <input type="password" id="pat-token" placeholder="ghp_..." autocomplete="off" />
+                        <button id="btn-toggle-token" class="btn btn-icon" title="Show/hide token" aria-label="Toggle token visibility">
+                            <svg viewBox="0 0 16 16" fill="currentColor" width="16" height="16"><path d="M8 2C4.5 2 1.5 4.5 0 8c1.5 3.5 4.5 6 8 6s6.5-2.5 8-6c-1.5-3.5-4.5-6-8-6zm0 10a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+                        </button>
+                    </div>
+                    <p class="hint">Token is stored in browser localStorage. Avoid use on shared devices.</p>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button id="btn-login" class="btn btn-primary">Login</button>
+                <button id="btn-logout" class="btn btn-secondary hidden">Logout</button>
+                <button id="btn-forget" class="btn btn-danger-outline hidden">Forget Token</button>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div id="main-content" class="hidden">
+
+            <!-- Users Section -->
+            <section class="card">
+                <h2>Users</h2>
+                <div class="tabs" role="tablist">
+                    <button class="tab active" data-tab="manual" role="tab" aria-selected="true">Manual Entry</button>
+                    <button class="tab" data-tab="csv" role="tab" aria-selected="false">CSV Upload</button>
+                </div>
+
+                <div id="tab-manual" class="tab-content active">
+                    <div class="form-group">
+                        <label for="users-input">GitHub Usernames (one per line or comma-separated)</label>
+                        <textarea id="users-input" rows="6" placeholder="alice&#10;bob&#10;charlie"></textarea>
+                    </div>
+                </div>
+
+                <div id="tab-csv" class="tab-content">
+                    <div class="form-group">
+                        <label for="csv-file">CSV File</label>
+                        <input type="file" id="csv-file" accept=".csv,.txt" />
+                        <p class="hint">CSV should have a column named <code>username</code>, <code>login</code>, or <code>user</code>. If none found, the first column is used.</p>
+                    </div>
+                    <div id="csv-preview" class="csv-preview hidden"></div>
+                </div>
+
+                <div id="user-count" class="user-count hidden"></div>
+            </section>
+
+            <!-- Budget Configuration -->
+            <section class="card">
+                <h2>Budget Configuration</h2>
+                <div class="form-row three-col">
+                    <div class="form-group">
+                        <label for="budget-amount">Budget Amount ($)</label>
+                        <input type="number" id="budget-amount" min="0" value="100" />
+                    </div>
+                    <div class="form-group">
+                        <label for="budget-type">Budget Type</label>
+                        <select id="budget-type">
+                            <option value="BundlePricing">BundlePricing</option>
+                            <option value="ProductPricing">ProductPricing</option>
+                            <option value="SkuPricing">SkuPricing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget-sku">Product SKU</label>
+                        <input type="text" id="budget-sku" placeholder="e.g. copilot_for_business" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" id="budget-alerting" />
+                            <span>Enable Budget Alerts</span>
+                        </label>
+                    </div>
+                    <div class="form-group hidden" id="alert-recipients-group">
+                        <label for="alert-recipients">Alert Recipients (comma-separated emails)</label>
+                        <input type="text" id="alert-recipients" placeholder="admin@example.com, billing@example.com" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <section class="card actions-card">
+                <div class="actions">
+                    <button id="btn-get-budgets" class="btn btn-secondary">
+                        <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 1a6 6 0 1 0 0 12A6 6 0 0 0 8 2zm.5 2.5v4.25l2.5 1.5-.75 1.25L7.5 9.5V4.5h1z"/></svg>
+                        Get Budgets
+                    </button>
+                    <div class="action-divider"></div>
+                    <button id="btn-apply-budgets" class="btn btn-primary">
+                        <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z"/></svg>
+                        Apply Budgets (Create &amp; Update)
+                    </button>
+                    <button id="btn-create-only" class="btn btn-outline">
+                        Create Only
+                        <span class="btn-hint">skip existing</span>
+                    </button>
+                    <button id="btn-update-only" class="btn btn-outline">
+                        Update Only
+                        <span class="btn-hint">skip new</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results -->
+            <section id="results-section" class="card hidden">
+                <div class="results-header">
+                    <h2>Results</h2>
+                    <button id="btn-export-csv" class="btn btn-secondary btn-sm">Export CSV</button>
+                </div>
+                <div id="results-summary" class="results-summary"></div>
+                <div class="table-wrapper">
+                    <table id="results-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Budget ID</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>SKU</th>
+                                <th>Block on Limit</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div><!-- /#main-content -->
+    </main>
+
+    <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
